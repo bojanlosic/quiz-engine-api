@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: quiz_engine_test
+          POSTGRES_USER: quiz_engine
+          POSTGRES_PASSWORD: quiz_engine
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U quiz_engine -d quiz_engine_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      DATABASE_HOST: 127.0.0.1
+      DATABASE_PORT: 5432
+      DATABASE_USER: quiz_engine
+      DATABASE_PASSWORD: quiz_engine
+      DATABASE_NAME: quiz_engine_test
+      DATABASE_SSL: "false"
+      JWT_SECRET: ci-only-secret-with-at-least-32-characters
+      JWT_EXPIRES_IN: 15m
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint:check
+      - run: npm run typecheck
+      - run: npm test -- --runInBand --watchman=false
+      - run: npm run test:e2e -- --runInBand --watchman=false
+      - run: npm run build

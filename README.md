@@ -85,12 +85,16 @@ Pending migrations run automatically during application startup.
 npm run migration:run
 npm run migration:revert
 
-npm run lint
+npm run lint:check
+npm run typecheck
 npm test -- --runInBand --watchman=false
 npm run test:e2e -- --runInBand --watchman=false
 npm run test:cov -- --runInBand --watchman=false
 npm run build
 ```
+
+Pull requests and pushes run the same lint, strict type-check, unit, PostgreSQL
+end-to-end, and build checks in GitHub Actions.
 
 End-to-end tests require PostgreSQL, which can be started with `docker compose up --detach db`.
 

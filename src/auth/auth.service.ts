@@ -11,6 +11,12 @@ import { AuthCredentialsDto } from './dto/auth-credentials.dto';
 import { AuthResponse } from './interfaces/auth-response.interface';
 import { JwtPayload } from './interfaces/jwt-payload.interface';
 
+// A valid Argon2id hash used only to keep failed-login work comparable when the
+// email is unknown. Without it, unknown accounts return before password
+// verification and are easier to distinguish through response timing.
+const UNKNOWN_USER_PASSWORD_HASH =
+  '$argon2id$v=19$m=65536,t=3,p=4$vBmilGEY4oOcB6eQK2o/Tg$5rZhpF5NdBdvfMYLHsabm8/IZxvMwX12xpfmGHr0LOk';
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -39,8 +45,10 @@ export class AuthService {
     const user = await this.usersService.findByEmailWithPassword(
       credentials.email,
     );
-    const isValidPassword =
-      user && (await argon2.verify(user.passwordHash, credentials.password));
+    const isValidPassword = await argon2.verify(
+      user?.passwordHash ?? UNKNOWN_USER_PASSWORD_HASH,
+      credentials.password,
+    );
 
     if (!user || !isValidPassword) {
       throw new UnauthorizedException('Invalid email or password');
