@@ -152,10 +152,14 @@ Suggested commit: `feat: add authentication and role authorization`
 
 ### 3. Admin Quiz Management
 
+**Status: complete**
+
 - Quiz and question CRUD.
 - Validation and publishing rules.
 - Admin-only access.
 - Service and endpoint tests.
+
+Implemented with explicit publishing, offset pagination, ordered questions, transactional mutation locks, and soft deletion. Deleted quizzes retain their questions and attempt history for audit purposes. Quiz content becomes immutable after its first attempt.
 
 Suggested commit: `feat: add admin quiz management`
 

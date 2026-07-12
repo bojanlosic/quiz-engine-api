@@ -12,38 +12,39 @@ export enum AttemptStatus {
 
 @Entity('attempts')
 @Index(['userId', 'createdAt'])
+@Index('IDX_attempts_quiz_id', ['quizId'])
 export class Attempt extends BaseEntity {
   @Column({ type: 'uuid' })
-  userId: string;
+  userId!: string;
 
   @ManyToOne(() => User, (user) => user.attempts, { onDelete: 'CASCADE' })
-  user: User;
+  user!: User;
 
   @Column({ type: 'uuid' })
-  quizId: string;
+  quizId!: string;
 
   @ManyToOne(() => Quiz, (quiz) => quiz.attempts, { onDelete: 'RESTRICT' })
-  quiz: Quiz;
+  quiz!: Quiz;
 
   @Column({
     type: 'enum',
     enum: AttemptStatus,
     default: AttemptStatus.IN_PROGRESS,
   })
-  status: AttemptStatus;
+  status!: AttemptStatus;
 
   @Column({ type: 'timestamptz' })
-  startedAt: Date;
+  startedAt!: Date;
 
   @Column({ type: 'timestamptz', nullable: true })
-  submittedAt: Date | null;
+  submittedAt!: Date | null;
 
   @Column({ type: 'integer', nullable: true })
-  score: number | null;
+  score!: number | null;
 
   @Column({ type: 'integer' })
-  totalQuestions: number;
+  totalQuestions!: number;
 
   @OneToMany(() => AttemptAnswer, (answer) => answer.attempt)
-  answers: AttemptAnswer[];
+  answers!: AttemptAnswer[];
 }

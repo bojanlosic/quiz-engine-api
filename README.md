@@ -4,7 +4,7 @@ A NestJS and PostgreSQL backend for creating quizzes, taking them, and tracking 
 
 ## Current Status
 
-The application foundation and authentication phase are complete:
+The application foundation, authentication, and admin quiz management phases are complete:
 
 - NestJS 11 and TypeScript
 - PostgreSQL 17 and TypeORM
@@ -16,8 +16,10 @@ The application foundation and authentication phase are complete:
 - Argon2id password hashing and JWT authentication
 - Global authentication with reusable public-route and role guards
 - Explicit, idempotent admin seeding
+- Admin quiz and question management with publishing and soft deletion
+- Transactional lifecycle protection after quiz attempts begin
 
-Quiz management and attempt endpoints will be added in the next phases.
+User-facing quiz attempts and result endpoints will be added in the next phase.
 
 ## Prerequisites
 
@@ -125,6 +127,41 @@ Both endpoints return an access token and a safe user summary. Send the token to
 
 These decisions optimize for secure defaults, a small review surface, and clear evolution paths rather than implementing every production identity feature in a take-home project.
 
+## Admin Quiz Management
+
+Admin endpoints require a bearer token whose user has the `admin` role.
+
+```text
+POST   /api/admin/quizzes
+GET    /api/admin/quizzes?page=1&limit=20&status=published
+GET    /api/admin/quizzes/:id
+PATCH  /api/admin/quizzes/:id
+DELETE /api/admin/quizzes/:id
+POST   /api/admin/quizzes/:id/publish
+POST   /api/admin/quizzes/:quizId/questions
+PATCH  /api/admin/quizzes/:quizId/questions/:questionId
+DELETE /api/admin/quizzes/:quizId/questions/:questionId
+```
+
+Create a draft quiz and add a question:
+
+```bash
+curl --request POST http://localhost:3000/api/admin/quizzes \
+  --header 'Authorization: Bearer <accessToken>' \
+  --header 'Content-Type: application/json' \
+  --data '{"title":"Node.js Fundamentals","timeLimitSeconds":300}'
+
+curl --request POST http://localhost:3000/api/admin/quizzes/<quizId>/questions \
+  --header 'Authorization: Bearer <accessToken>' \
+  --header 'Content-Type: application/json' \
+  --data '{"questionText":"Which runtime executes this API?","options":["Node.js","Ruby"],"correctOptionIndex":0}'
+
+curl --request POST http://localhost:3000/api/admin/quizzes/<quizId>/publish \
+  --header 'Authorization: Bearer <accessToken>'
+```
+
+Deleting a quiz changes its status to `deleted`; it does not remove questions, attempts, or history. Deleted quizzes are excluded from normal lists but remain available through `status=deleted` for audit purposes. Once the first attempt exists, quiz content is immutable, while soft deletion remains available.
+
 ## Database Migrations
 
 The application runs pending migrations on startup. For manual migration management while PostgreSQL is available:
@@ -158,7 +195,7 @@ src/
 ├── common/         # Shared technical building blocks
 ├── config/         # Validated runtime and database configuration
 ├── database/       # TypeORM data source and migrations
-├── quizzes/        # Quiz and question management
+├── quizzes/        # Admin quiz lifecycle and question management
 └── users/          # Users and roles
 ```
 

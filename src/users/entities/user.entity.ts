@@ -11,14 +11,14 @@ export enum UserRole {
 export class User extends BaseEntity {
   @Index({ unique: true })
   @Column({ length: 320 })
-  email: string;
+  email!: string;
 
   @Column({ select: false })
-  passwordHash: string;
+  passwordHash!: string;
 
   @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
-  role: UserRole;
+  role!: UserRole;
 
   @OneToMany(() => Attempt, (attempt) => attempt.user)
-  attempts: Attempt[];
+  attempts!: Attempt[];
 }

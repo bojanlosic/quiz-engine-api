@@ -7,24 +7,24 @@ import { Attempt } from './attempt.entity';
 @Index(['attemptId', 'questionId'], { unique: true })
 export class AttemptAnswer extends BaseEntity {
   @Column({ type: 'uuid' })
-  attemptId: string;
+  attemptId!: string;
 
   @ManyToOne(() => Attempt, (attempt) => attempt.answers, {
     onDelete: 'CASCADE',
   })
-  attempt: Attempt;
+  attempt!: Attempt;
 
   @Column({ type: 'uuid' })
-  questionId: string;
+  questionId!: string;
 
   @ManyToOne(() => Question, (question) => question.attemptAnswers, {
     onDelete: 'RESTRICT',
   })
-  question: Question;
+  question!: Question;
 
   @Column({ type: 'integer' })
-  selectedOptionIndex: number;
+  selectedOptionIndex!: number;
 
   @Column()
-  isCorrect: boolean;
+  isCorrect!: boolean;
 }
