@@ -21,6 +21,7 @@ import {
 } from '@nestjs/swagger';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { ApiProblemResponses } from '../common/http/api-problem-responses.decorator';
+import { PaginatedResponse } from '../common/pagination/paginated-response';
 import { UserRole } from '../users/entities/user.entity';
 import { CreateQuestionDto } from './dto/create-question.dto';
 import { CreateQuizDto } from './dto/create-quiz.dto';
@@ -34,7 +35,6 @@ import {
 } from './dto/quiz-response.dto';
 import { Question } from './entities/question.entity';
 import { Quiz } from './entities/quiz.entity';
-import { PaginatedQuizzes } from './interfaces/paginated-quizzes.interface';
 import { QuizzesService } from './quizzes.service';
 
 @ApiTags('Admin quizzes')
@@ -61,7 +61,9 @@ export class AdminQuizzesController {
   @Get()
   @ApiOperation({ summary: 'List quizzes for administration' })
   @ApiOkResponse({ type: AdminQuizListResponse })
-  listQuizzes(@Query() query: ListQuizzesQueryDto): Promise<PaginatedQuizzes> {
+  listQuizzes(
+    @Query() query: ListQuizzesQueryDto,
+  ): Promise<PaginatedResponse<Quiz>> {
     return this.quizzesService.listQuizzes(query);
   }
 

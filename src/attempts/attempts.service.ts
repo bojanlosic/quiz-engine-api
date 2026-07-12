@@ -11,9 +11,11 @@ import {
   QueryFailedError,
   Repository,
 } from 'typeorm';
+import { paginate } from '../common/pagination/paginate';
+import { PaginatedResponse } from '../common/pagination/paginated-response';
+import { PaginationQueryDto } from '../common/pagination/pagination-query.dto';
 import { Question } from '../quizzes/entities/question.entity';
 import { Quiz, QuizStatus } from '../quizzes/entities/quiz.entity';
-import { PaginationQueryDto } from './dto/pagination-query.dto';
 import { SubmitAttemptDto } from './dto/submit-attempt.dto';
 import { AttemptAnswer } from './entities/attempt-answer.entity';
 import { Attempt, AttemptStatus } from './entities/attempt.entity';
@@ -21,7 +23,6 @@ import {
   AttemptAnswerResult,
   AttemptHistoryItem,
   AttemptResponse,
-  PaginatedResponse,
   PublishedQuizSummary,
   SafeQuestion,
 } from './interfaces/attempt-responses.interface';
@@ -64,7 +65,7 @@ export class AttemptsService {
       .take(limit)
       .getRawAndEntities();
 
-    return this.paginate(
+    return paginate(
       quizzes.map((quiz, index) => ({
         id: quiz.id,
         title: quiz.title,
@@ -271,7 +272,7 @@ export class AttemptsService {
       take: limit,
     });
 
-    return this.paginate(
+    return paginate(
       attempts.map((attempt) => ({
         id: attempt.id,
         quiz: { id: attempt.quiz.id, title: attempt.quiz.title },
@@ -422,23 +423,6 @@ export class AttemptsService {
       selectedOptionIndex,
       correctOptionIndex: question.correctOptionIndex,
       isCorrect,
-    };
-  }
-
-  private paginate<T>(
-    items: T[],
-    page: number,
-    limit: number,
-    total: number,
-  ): PaginatedResponse<T> {
-    return {
-      items,
-      meta: {
-        page,
-        limit,
-        total,
-        totalPages: total === 0 ? 0 : Math.ceil(total / limit),
-      },
     };
   }
 

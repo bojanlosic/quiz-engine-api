@@ -7,6 +7,8 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { Attempt } from '../attempts/entities/attempt.entity';
+import { paginate } from '../common/pagination/paginate';
+import { PaginatedResponse } from '../common/pagination/paginated-response';
 import { CreateQuestionDto } from './dto/create-question.dto';
 import { CreateQuizDto } from './dto/create-quiz.dto';
 import { ListQuizzesQueryDto } from './dto/list-quizzes-query.dto';
@@ -14,7 +16,6 @@ import { UpdateQuestionDto } from './dto/update-question.dto';
 import { UpdateQuizDto } from './dto/update-quiz.dto';
 import { Question } from './entities/question.entity';
 import { Quiz, QuizStatus } from './entities/quiz.entity';
-import { PaginatedQuizzes } from './interfaces/paginated-quizzes.interface';
 
 @Injectable()
 export class QuizzesService {
@@ -37,7 +38,9 @@ export class QuizzesService {
     return this.quizzesRepository.save(quiz);
   }
 
-  async listQuizzes(query: ListQuizzesQueryDto): Promise<PaginatedQuizzes> {
+  async listQuizzes(
+    query: ListQuizzesQueryDto,
+  ): Promise<PaginatedResponse<Quiz>> {
     const { page, limit, status } = query;
     const builder = this.quizzesRepository
       .createQueryBuilder('quiz')
@@ -56,15 +59,7 @@ export class QuizzesService {
 
     const [items, total] = await builder.getManyAndCount();
 
-    return {
-      items,
-      meta: {
-        page,
-        limit,
-        total,
-        totalPages: total === 0 ? 0 : Math.ceil(total / limit),
-      },
-    };
+    return paginate(items, page, limit, total);
   }
 
   async getQuiz(id: string): Promise<Quiz> {

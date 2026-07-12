@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationMeta } from '../../attempts/interfaces/attempt-responses.interface';
+import { PaginationMeta } from '../../common/pagination/paginated-response';
 import { QuizStatus } from '../entities/quiz.entity';
 
 export class AdminQuestionResponse {

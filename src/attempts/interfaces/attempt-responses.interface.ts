@@ -1,19 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationMeta } from '../../common/pagination/paginated-response';
 import { AttemptStatus } from '../entities/attempt.entity';
-
-export class PaginationMeta {
-  @ApiProperty({ example: 1 })
-  page!: number;
-
-  @ApiProperty({ example: 20 })
-  limit!: number;
-
-  @ApiProperty({ example: 42 })
-  total!: number;
-
-  @ApiProperty({ example: 3 })
-  totalPages!: number;
-}
 
 export class QuizReference {
   @ApiProperty({ format: 'uuid' })
@@ -146,9 +133,4 @@ export class AttemptHistoryListResponse {
 
   @ApiProperty({ type: PaginationMeta })
   meta!: PaginationMeta;
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  meta: PaginationMeta;
 }

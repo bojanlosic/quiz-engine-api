@@ -9,9 +9,9 @@ import { AppModule } from '../src/app.module';
 import { configureApplication } from '../src/configure-application';
 import {
   AttemptResponse,
-  PaginatedResponse,
   PublishedQuizSummary,
 } from '../src/attempts/interfaces/attempt-responses.interface';
+import { PaginatedResponse } from '../src/common/pagination/paginated-response';
 import {
   Attempt,
   AttemptStatus,

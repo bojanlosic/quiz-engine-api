@@ -17,11 +17,11 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { ApiProblemResponses } from '../common/http/api-problem-responses.decorator';
+import { PaginatedResponse } from '../common/pagination/paginated-response';
+import { PaginationQueryDto } from '../common/pagination/pagination-query.dto';
 import { UserRole } from '../users/entities/user.entity';
-import { PaginationQueryDto } from './dto/pagination-query.dto';
 import {
   AttemptResponse,
-  PaginatedResponse,
   PublishedQuizListResponse,
   PublishedQuizSummary,
 } from './interfaces/attempt-responses.interface';
