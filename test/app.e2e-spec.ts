@@ -1,19 +1,17 @@
-import {
-  Controller,
-  Get,
-  INestApplication,
-  ValidationPipe,
-} from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
-import { App } from 'supertest/types';
+import type { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { CurrentUser } from '../src/auth/decorators/current-user.decorator';
 import { AuthResponse } from '../src/auth/interfaces/auth-response.interface';
-import { AuthenticatedUser } from '../src/auth/interfaces/authenticated-user.interface';
+import type { AuthenticatedUser } from '../src/auth/interfaces/authenticated-user.interface';
 import { User, UserRole } from '../src/users/entities/user.entity';
+import { ProblemDetails } from '../src/common/http/problem-details.model';
 import { AppModule } from './../src/app.module';
+import { configureApplication } from '../src/configure-application';
 
 jest.setTimeout(30_000);
 
@@ -43,14 +41,7 @@ describe('Authentication (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.setGlobalPrefix('api');
-    app.useGlobalPipes(
-      new ValidationPipe({
-        forbidNonWhitelisted: true,
-        transform: true,
-        whitelist: true,
-      }),
-    );
+    configureApplication(app);
     await app.init();
     dataSource = app.get(DataSource);
     jwtService = app.get(JwtService);
@@ -63,8 +54,47 @@ describe('Authentication (e2e)', () => {
       .expect({ status: 'ok' });
   });
 
-  it('rejects protected endpoints without a token', () => {
-    return request(app.getHttpServer()).get('/api/_test/me').expect(401);
+  it('returns Problem Details when authentication is missing', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/_test/me')
+      .expect('Content-Type', /application\/problem\+json/)
+      .expect(401);
+
+    expect(response.body).toMatchObject({
+      type: 'about:blank',
+      title: 'Unauthorized',
+      status: 401,
+      instance: '/api/_test/me',
+    });
+  });
+
+  it('returns validation errors as Problem Details', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/auth/register')
+      .send({ email: 'invalid', password: 'short' })
+      .expect('Content-Type', /application\/problem\+json/)
+      .expect(400);
+
+    const problem = response.body as ProblemDetails;
+    expect(problem).toMatchObject({
+      type: 'urn:quiz-engine:problem:validation-error',
+      status: 400,
+      detail: 'Request validation failed',
+    });
+    expect(Array.isArray(problem.errors)).toBe(true);
+  });
+
+  it('standardizes unknown route errors', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/does-not-exist')
+      .expect('Content-Type', /application\/problem\+json/)
+      .expect(404);
+
+    expect(response.body).toMatchObject({
+      type: 'about:blank',
+      status: 404,
+      instance: '/api/does-not-exist',
+    });
   });
 
   it('registers a normalized user and returns a token', async () => {

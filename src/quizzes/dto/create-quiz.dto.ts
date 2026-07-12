@@ -1,4 +1,5 @@
 import { Transform, Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsInt,
   IsOptional,
@@ -10,6 +11,7 @@ import {
 } from 'class-validator';
 
 export class CreateQuizDto {
+  @ApiProperty({ example: 'Node.js Fundamentals', maxLength: 200 })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
@@ -18,6 +20,10 @@ export class CreateQuizDto {
   @MaxLength(200)
   title!: string;
 
+  @ApiPropertyOptional({
+    example: 'Test your Node.js knowledge',
+    nullable: true,
+  })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
@@ -26,6 +32,12 @@ export class CreateQuizDto {
   @MaxLength(2000)
   description?: string | null;
 
+  @ApiPropertyOptional({
+    example: 300,
+    minimum: 10,
+    maximum: 86400,
+    nullable: true,
+  })
   @Type(() => Number)
   @IsOptional()
   @IsInt()

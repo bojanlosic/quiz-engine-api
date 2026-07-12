@@ -1,0 +1,13 @@
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+
+export function configureApplication(app: INestApplication): void {
+  app.setGlobalPrefix('api');
+  app.useGlobalPipes(
+    new ValidationPipe({
+      forbidNonWhitelisted: true,
+      transform: true,
+      whitelist: true,
+    }),
+  );
+  app.enableShutdownHooks();
+}

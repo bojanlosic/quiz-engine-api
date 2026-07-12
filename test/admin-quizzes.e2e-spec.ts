@@ -1,4 +1,4 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as argon2 from 'argon2';
@@ -6,6 +6,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { DataSource, Like } from 'typeorm';
 import { AppModule } from '../src/app.module';
+import { configureApplication } from '../src/configure-application';
 import {
   Attempt,
   AttemptStatus,
@@ -40,14 +41,7 @@ describe('Admin quiz management (e2e)', () => {
       imports: [AppModule],
     }).compile();
     app = moduleFixture.createNestApplication();
-    app.setGlobalPrefix('api');
-    app.useGlobalPipes(
-      new ValidationPipe({
-        forbidNonWhitelisted: true,
-        transform: true,
-        whitelist: true,
-      }),
-    );
+    configureApplication(app);
     await app.init();
     dataSource = app.get(DataSource);
     jwtService = app.get(JwtService);
@@ -77,10 +71,15 @@ describe('Admin quiz management (e2e)', () => {
 
   it('enforces authentication and the admin role', async () => {
     await request(app.getHttpServer()).get('/api/admin/quizzes').expect(401);
-    await request(app.getHttpServer())
+    const forbiddenResponse = await request(app.getHttpServer())
       .get('/api/admin/quizzes')
       .set('Authorization', `Bearer ${userToken}`)
+      .expect('Content-Type', /application\/problem\+json/)
       .expect(403);
+    expect(forbiddenResponse.body).toMatchObject({
+      title: 'Forbidden',
+      status: 403,
+    });
   });
 
   it('supports the complete lifecycle and preserves soft-deleted data', async () => {

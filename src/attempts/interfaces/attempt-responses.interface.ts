@@ -1,59 +1,154 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AttemptStatus } from '../entities/attempt.entity';
 
-export interface SafeQuestion {
-  id: string;
-  questionText: string;
-  options: string[];
-  position: number;
+export class PaginationMeta {
+  @ApiProperty({ example: 1 })
+  page!: number;
+
+  @ApiProperty({ example: 20 })
+  limit!: number;
+
+  @ApiProperty({ example: 42 })
+  total!: number;
+
+  @ApiProperty({ example: 3 })
+  totalPages!: number;
 }
 
-export interface AttemptAnswerResult {
-  questionId: string;
-  questionText: string;
-  options: string[];
-  selectedOptionIndex: number;
-  correctOptionIndex: number;
-  isCorrect: boolean;
+export class QuizReference {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'Node.js Fundamentals' })
+  title!: string;
 }
 
-export interface AttemptResponse {
-  id: string;
-  quiz: { id: string; title: string };
-  status: AttemptStatus;
-  startedAt: Date;
-  expiresAt: Date | null;
-  submittedAt: Date | null;
-  score: number | null;
-  totalQuestions: number;
+export class SafeQuestion {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'Which runtime executes this API?' })
+  questionText!: string;
+
+  @ApiProperty({ type: [String], example: ['Node.js', 'Ruby'] })
+  options!: string[];
+
+  @ApiProperty({ example: 0 })
+  position!: number;
+}
+
+export class AttemptAnswerResult {
+  @ApiProperty({ format: 'uuid' })
+  questionId!: string;
+
+  @ApiProperty()
+  questionText!: string;
+
+  @ApiProperty({ type: [String] })
+  options!: string[];
+
+  @ApiProperty({ example: 0 })
+  selectedOptionIndex!: number;
+
+  @ApiProperty({ example: 0 })
+  correctOptionIndex!: number;
+
+  @ApiProperty({ example: true })
+  isCorrect!: boolean;
+}
+
+export class AttemptResponse {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ type: QuizReference })
+  quiz!: QuizReference;
+
+  @ApiProperty({ enum: AttemptStatus })
+  status!: AttemptStatus;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  startedAt!: Date;
+
+  @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
+  expiresAt!: Date | null;
+
+  @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
+  submittedAt!: Date | null;
+
+  @ApiPropertyOptional({ example: 7, nullable: true })
+  score!: number | null;
+
+  @ApiProperty({ example: 10 })
+  totalQuestions!: number;
+
+  @ApiPropertyOptional({ type: [SafeQuestion] })
   questions?: SafeQuestion[];
+
+  @ApiPropertyOptional({ type: [AttemptAnswerResult] })
   answers?: AttemptAnswerResult[];
 }
 
-export interface PublishedQuizSummary {
-  id: string;
-  title: string;
-  description: string | null;
-  timeLimitSeconds: number | null;
-  questionCount: number;
+export class PublishedQuizSummary {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty()
+  title!: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  description!: string | null;
+
+  @ApiPropertyOptional({ example: 300, nullable: true })
+  timeLimitSeconds!: number | null;
+
+  @ApiProperty({ example: 10 })
+  questionCount!: number;
 }
 
-export interface AttemptHistoryItem {
-  id: string;
-  quiz: { id: string; title: string };
-  status: AttemptStatus;
-  score: number | null;
-  totalQuestions: number;
-  startedAt: Date;
-  expiresAt: Date | null;
-  submittedAt: Date | null;
+export class AttemptHistoryItem {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ type: QuizReference })
+  quiz!: QuizReference;
+
+  @ApiProperty({ enum: AttemptStatus })
+  status!: AttemptStatus;
+
+  @ApiPropertyOptional({ nullable: true })
+  score!: number | null;
+
+  @ApiProperty()
+  totalQuestions!: number;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  startedAt!: Date;
+
+  @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
+  expiresAt!: Date | null;
+
+  @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
+  submittedAt!: Date | null;
+}
+
+export class PublishedQuizListResponse {
+  @ApiProperty({ type: [PublishedQuizSummary] })
+  items!: PublishedQuizSummary[];
+
+  @ApiProperty({ type: PaginationMeta })
+  meta!: PaginationMeta;
+}
+
+export class AttemptHistoryListResponse {
+  @ApiProperty({ type: [AttemptHistoryItem] })
+  items!: AttemptHistoryItem[];
+
+  @ApiProperty({ type: PaginationMeta })
+  meta!: PaginationMeta;
 }
 
 export interface PaginatedResponse<T> {
   items: T[];
-  meta: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
+  meta: PaginationMeta;
 }

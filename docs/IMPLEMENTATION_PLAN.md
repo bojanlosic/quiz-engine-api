@@ -179,10 +179,14 @@ Suggested commit: `feat: add quiz attempts scoring and history`
 
 ### 5. Submission Polish
 
+**Status: complete**
+
 - Swagger examples and descriptions.
 - Stable Problem Details-style error responses without wrapping successful resources in a generic envelope.
 - Complete README and `.env.example` instructions.
 - Review error responses, lint, test, and build.
+
+Implemented with development-only OpenAPI documentation, reusable response schemas, RFC Problem Details, centralized application bootstrap, final reviewer instructions, and documented operational trade-offs.
 
 Suggested commit: `docs: finalize API documentation and setup guide`
 
@@ -202,6 +206,8 @@ At very high submission volume:
 Possible service extraction boundaries are Identity, Quiz Catalog, and Attempts/Scoring. Extraction is justified by independent scaling or ownership needs, not merely by anticipated user count.
 
 ## Deferred Improvements
+
+The maintained, domain-organized backlog is available in [IMPROVEMENTS.md](IMPROVEMENTS.md). Key themes include:
 
 - Refresh tokens and token revocation.
 - Email verification and password reset.

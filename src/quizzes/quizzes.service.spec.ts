@@ -44,9 +44,10 @@ describe('QuizzesService', () => {
     quizRepository = {
       create: jest.fn((input) => input as Quiz),
       save: jest.fn((quiz) => Promise.resolve(quiz)),
-      createQueryBuilder: jest.fn(
-        () => queryBuilder as unknown as SelectQueryBuilder<Quiz>,
-      ),
+      createQueryBuilder: jest.fn((alias: string) => {
+        void alias;
+        return queryBuilder as unknown as SelectQueryBuilder<Quiz>;
+      }),
     };
     service = new QuizzesService(
       quizRepository as unknown as Repository<Quiz>,

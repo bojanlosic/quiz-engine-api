@@ -1,7 +1,7 @@
 {
   "name": "quiz-engine-api",
   "version": "0.0.1",
-  "description": "",
+  "description": "A production-minded NestJS API for quiz management, timed attempts, transactional scoring, and result history.",
   "author": "",
   "private": true,
   "license": "UNLICENSED",
@@ -32,6 +32,7 @@
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/swagger": "^11.4.5",
     "@nestjs/typeorm": "^11.0.3",
     "argon2": "^0.44.0",
     "class-transformer": "^0.5.1",
@@ -42,6 +43,7 @@
     "pg": "^8.22.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "swagger-ui-express": "^5.0.1",
     "typeorm": "^1.0.0"
   },
   "devDependencies": {
@@ -79,7 +81,12 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
+      "^.+\\.(t|j)s$": [
+        "ts-jest",
+        {
+          "tsconfig": "<rootDir>/../tsconfig.spec.json"
+        }
+      ]
     },
     "collectCoverageFrom": [
       "**/*.(t|j)s"

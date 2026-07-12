@@ -1,4 +1,5 @@
 import { Transform } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -12,6 +13,7 @@ import {
 } from 'class-validator';
 
 export class CreateQuestionDto {
+  @ApiProperty({ example: 'Which runtime executes this API?' })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
@@ -20,6 +22,7 @@ export class CreateQuestionDto {
   @MaxLength(2000)
   questionText!: string;
 
+  @ApiProperty({ type: [String], example: ['Node.js', 'Ruby'] })
   @Transform(({ value }: { value: unknown }) =>
     Array.isArray(value)
       ? value.map((option: unknown) =>
@@ -38,6 +41,7 @@ export class CreateQuestionDto {
   )
   options!: string[];
 
+  @ApiProperty({ example: 0, minimum: 0 })
   @IsInt()
   @Min(0)
   correctOptionIndex!: number;

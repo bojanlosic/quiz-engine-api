@@ -1,4 +1,4 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as argon2 from 'argon2';
@@ -6,6 +6,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { DataSource, In, Like } from 'typeorm';
 import { AppModule } from '../src/app.module';
+import { configureApplication } from '../src/configure-application';
 import {
   AttemptResponse,
   PaginatedResponse,
@@ -46,14 +47,7 @@ describe('Quiz attempts (e2e)', () => {
       imports: [AppModule],
     }).compile();
     app = moduleFixture.createNestApplication();
-    app.setGlobalPrefix('api');
-    app.useGlobalPipes(
-      new ValidationPipe({
-        forbidNonWhitelisted: true,
-        transform: true,
-        whitelist: true,
-      }),
-    );
+    configureApplication(app);
     await app.init();
     dataSource = app.get(DataSource);
     jwtService = app.get(JwtService);
