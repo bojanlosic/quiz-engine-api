@@ -4,7 +4,7 @@ A NestJS and PostgreSQL backend for creating quizzes, taking them, and tracking 
 
 ## Current Status
 
-The application and database foundation is complete:
+The application foundation and authentication phase are complete:
 
 - NestJS 11 and TypeScript
 - PostgreSQL 17 and TypeORM
@@ -13,8 +13,11 @@ The application and database foundation is complete:
 - Validated environment configuration
 - Local and full-Docker workflows
 - Health endpoint at `GET /api/health`
+- Argon2id password hashing and JWT authentication
+- Global authentication with reusable public-route and role guards
+- Explicit, idempotent admin seeding
 
-Authentication and feature endpoints will be added in the next phases.
+Quiz management and attempt endpoints will be added in the next phases.
 
 ## Prerequisites
 
@@ -45,6 +48,28 @@ npm run start:dev
 
 The application is available at `http://localhost:3000/api`. Pending migrations run automatically during startup.
 
+For development, `.env.example` includes visible placeholder admin credentials. Change them in `.env` before running the admin seed below. The `.env` file is ignored by Git and must never be committed.
+
+## Create the Initial Admin
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, build the application, and run the explicit seed command:
+
+```bash
+npm run build
+npm run seed:admin
+```
+
+The command is idempotent: rerunning it updates the matching account's password and ensures it has the `admin` role. It is never run automatically during application startup.
+
+For the Dockerized application, pass the seed-only variables explicitly:
+
+```bash
+docker compose run --rm \
+  -e ADMIN_EMAIL=admin@example.com \
+  -e ADMIN_PASSWORD=change-me-now \
+  api npm run seed:admin
+```
+
 ## Run the Complete Stack in Docker
 
 Build and start the API and PostgreSQL:
@@ -67,6 +92,38 @@ docker compose down
 ```
 
 Database data is kept in a named Docker volume. To remove it intentionally, run `docker compose down --volumes`.
+
+## Authentication
+
+Register a user:
+
+```bash
+curl --request POST http://localhost:3000/api/auth/register \
+  --header 'Content-Type: application/json' \
+  --data '{"email":"user@example.com","password":"secure-password-123"}'
+```
+
+Log in:
+
+```bash
+curl --request POST http://localhost:3000/api/auth/login \
+  --header 'Content-Type: application/json' \
+  --data '{"email":"user@example.com","password":"secure-password-123"}'
+```
+
+Both endpoints return an access token and a safe user summary. Send the token to protected endpoints as `Authorization: Bearer <accessToken>`. Public registration always creates the `user` role.
+
+## Security and Trade-offs
+
+- **Authentication and users are separate modules.** Authentication owns credentials, password verification, tokens, and guards. Users owns persistence and account data. This keeps domain modules from depending on authentication internals without introducing unnecessary separate services.
+- **Passwords use Argon2id.** Passwords must contain 8–128 characters. The API permits passphrases and intentionally avoids composition rules such as requiring symbols or uppercase letters, which often encourage predictable passwords. A production system could add breached-password checks and tune Argon2 parameters based on deployment resources.
+- **JWTs are short-lived bearer tokens.** Access tokens expire after 15 minutes by default. Refresh tokens, revocation, and session management are intentionally outside the take-home scope.
+- **Tokens are returned in JSON intentionally.** This keeps the backend API client-agnostic. A browser-specific application could instead use `Secure`, `HttpOnly`, `SameSite` cookies to reduce token exposure to JavaScript, with an appropriate CSRF strategy.
+- **Public registration cannot create admins.** Admin creation is an explicit, idempotent operational command and never occurs implicitly during application startup.
+- **Authentication errors do not reveal account existence.** Login uses the same unauthorized response for an unknown email and an incorrect password. Password hashes are excluded from normal database selections and API responses.
+- **Success responses follow the resource shape.** The API avoids a redundant `{ success, data }` envelope. Error responses will receive one stable, documented Problem Details-style format during the final API-polish phase.
+
+These decisions optimize for secure defaults, a small review surface, and clear evolution paths rather than implementing every production identity feature in a take-home project.
 
 ## Database Migrations
 
@@ -97,6 +154,7 @@ npm run build
 ```text
 src/
 ├── attempts/       # Quiz attempts, submitted answers, and scoring
+├── auth/           # Authentication, JWT handling, and authorization
 ├── common/         # Shared technical building blocks
 ├── config/         # Validated runtime and database configuration
 ├── database/       # TypeORM data source and migrations

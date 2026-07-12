@@ -11,4 +11,6 @@ export const environmentValidationSchema = Joi.object({
   DATABASE_PASSWORD: Joi.string().min(1).default('quiz_engine'),
   DATABASE_NAME: Joi.string().default('quiz_engine'),
   DATABASE_SSL: Joi.boolean().truthy('true').falsy('false').default(false),
+  JWT_SECRET: Joi.string().min(32).required(),
+  JWT_EXPIRES_IN: Joi.string().default('15m'),
 });

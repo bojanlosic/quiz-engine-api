@@ -138,11 +138,15 @@ Suggested commit: `chore: establish application and database foundation`
 
 ### 2. Authentication and Authorization
 
+**Status: complete**
+
 - Registration and login.
 - Password hashing and JWT strategy.
 - Public-route, current-user, and role decorators/guards.
 - Admin seed mechanism.
 - Authentication tests.
+
+Implemented with Argon2id password hashing, short-lived bearer JWTs, global authentication, reusable role enforcement, and an explicit idempotent admin seed command. Refresh tokens and revocation remain intentionally deferred.
 
 Suggested commit: `feat: add authentication and role authorization`
 
@@ -168,6 +172,7 @@ Suggested commit: `feat: add quiz attempts scoring and history`
 ### 5. Submission Polish
 
 - Swagger examples and descriptions.
+- Stable Problem Details-style error responses without wrapping successful resources in a generic envelope.
 - Complete README and `.env.example` instructions.
 - Review error responses, lint, test, and build.
 

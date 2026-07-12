@@ -28,6 +28,8 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-quiz_engine}
       DATABASE_NAME: ${DATABASE_NAME:-quiz_engine}
       DATABASE_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
     ports:
       - "${PORT:-3000}:3000"
     depends_on:
