@@ -165,11 +165,15 @@ Suggested commit: `feat: add admin quiz management`
 
 ### 4. Quiz Attempts and Results
 
+**Status: complete**
+
 - Published quiz listing.
 - Attempt creation, safe question responses, and submission.
 - Transactional scoring and result history.
 - Time limits and retakes.
 - Edge-case tests.
+
+Implemented with fixed attempt deadlines, one active attempt per user and quiz, request-driven expiration, ownership enforcement, complete-answer validation, transactional scoring, safe pre-submission responses, and paginated history. Attempts started before soft deletion remain completable.
 
 Suggested commit: `feat: add quiz attempts scoring and history`
 

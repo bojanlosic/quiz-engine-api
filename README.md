@@ -4,7 +4,7 @@ A NestJS and PostgreSQL backend for creating quizzes, taking them, and tracking 
 
 ## Current Status
 
-The application foundation, authentication, and admin quiz management phases are complete:
+The core quiz engine workflow is complete:
 
 - NestJS 11 and TypeScript
 - PostgreSQL 17 and TypeORM
@@ -18,8 +18,10 @@ The application foundation, authentication, and admin quiz management phases are
 - Explicit, idempotent admin seeding
 - Admin quiz and question management with publishing and soft deletion
 - Transactional lifecycle protection after quiz attempts begin
+- Safe user quiz listing and timed or untimed attempts
+- Transactional scoring, retakes, expiry, and result history
 
-User-facing quiz attempts and result endpoints will be added in the next phase.
+Swagger, standardized errors, and final submission polish remain.
 
 ## Prerequisites
 
@@ -162,6 +164,34 @@ curl --request POST http://localhost:3000/api/admin/quizzes/<quizId>/publish \
 
 Deleting a quiz changes its status to `deleted`; it does not remove questions, attempts, or history. Deleted quizzes are excluded from normal lists but remain available through `status=deleted` for audit purposes. Once the first attempt exists, quiz content is immutable, while soft deletion remains available.
 
+## Taking Quizzes
+
+Quiz and attempt endpoints require a bearer token for a `user` account. Admin accounts remain management-only.
+
+```text
+GET  /api/quizzes?page=1&limit=20
+POST /api/quizzes/:quizId/attempts
+GET  /api/attempts/:id
+POST /api/attempts/:id/submission
+GET  /api/me/attempts?page=1&limit=20
+```
+
+Start an attempt, then submit exactly one answer per question:
+
+```bash
+curl --request POST http://localhost:3000/api/quizzes/<quizId>/attempts \
+  --header 'Authorization: Bearer <accessToken>'
+
+curl --request POST http://localhost:3000/api/attempts/<attemptId>/submission \
+  --header 'Authorization: Bearer <accessToken>' \
+  --header 'Content-Type: application/json' \
+  --data '{"answers":[{"questionId":"<questionId>","selectedOptionIndex":0}]}'
+```
+
+Start and in-progress responses never expose correct option indexes. Submission returns the numeric score, total question count, and per-question correctness. A user may retake a quiz after submitting or expiring the previous attempt, but may have only one active attempt per quiz.
+
+Timed attempts store a fixed deadline when started. Late submissions are rejected and persisted as `expired`; expiration is evaluated when an attempt is started, read, submitted, or listed. No background worker is required. An attempt that began before an admin soft-deletes its quiz may still be completed because its questions remain intact.
+
 ## Database Migrations
 
 The application runs pending migrations on startup. For manual migration management while PostgreSQL is available:
@@ -190,7 +220,7 @@ npm run build
 
 ```text
 src/
-├── attempts/       # Quiz attempts, submitted answers, and scoring
+├── attempts/       # Safe quiz delivery, attempts, scoring, and history
 ├── auth/           # Authentication, JWT handling, and authorization
 ├── common/         # Shared technical building blocks
 ├── config/         # Validated runtime and database configuration

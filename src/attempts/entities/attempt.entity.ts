@@ -1,4 +1,4 @@
-import { Column, Entity, Index, ManyToOne, OneToMany } from 'typeorm';
+import { Check, Column, Entity, Index, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../../common/entities/base.entity';
 import { Quiz } from '../../quizzes/entities/quiz.entity';
 import { User } from '../../users/entities/user.entity';
@@ -13,6 +13,14 @@ export enum AttemptStatus {
 @Entity('attempts')
 @Index(['userId', 'createdAt'])
 @Index('IDX_attempts_quiz_id', ['quizId'])
+@Index('UQ_attempts_active_user_quiz', ['userId', 'quizId'], {
+  unique: true,
+  where: `"status" = 'in_progress'`,
+})
+@Check(
+  'CHK_attempts_expiry_after_start',
+  '"expiresAt" IS NULL OR "expiresAt" > "startedAt"',
+)
 export class Attempt extends BaseEntity {
   @Column({ type: 'uuid' })
   userId!: string;
@@ -35,6 +43,9 @@ export class Attempt extends BaseEntity {
 
   @Column({ type: 'timestamptz' })
   startedAt!: Date;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  expiresAt!: Date | null;
 
   @Column({ type: 'timestamptz', nullable: true })
   submittedAt!: Date | null;
