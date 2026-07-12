@@ -1,4 +1,12 @@
-import { Check, Column, Entity, Index, ManyToOne, OneToMany } from 'typeorm';
+import {
+  Check,
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+} from 'typeorm';
 import { BaseEntity } from '../../common/entities/base.entity';
 import { Quiz } from '../../quizzes/entities/quiz.entity';
 import { User } from '../../users/entities/user.entity';
@@ -26,12 +34,14 @@ export class Attempt extends BaseEntity {
   userId!: string;
 
   @ManyToOne(() => User, (user) => user.attempts, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'userId' })
   user!: User;
 
   @Column({ type: 'uuid' })
   quizId!: string;
 
   @ManyToOne(() => Quiz, (quiz) => quiz.attempts, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'quizId' })
   quiz!: Quiz;
 
   @Column({

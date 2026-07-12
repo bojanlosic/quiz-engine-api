@@ -1,4 +1,4 @@
-import { Column, Entity, Index, ManyToOne } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../common/entities/base.entity';
 import { Question } from '../../quizzes/entities/question.entity';
 import { Attempt } from './attempt.entity';
@@ -12,6 +12,7 @@ export class AttemptAnswer extends BaseEntity {
   @ManyToOne(() => Attempt, (attempt) => attempt.answers, {
     onDelete: 'CASCADE',
   })
+  @JoinColumn({ name: 'attemptId' })
   attempt!: Attempt;
 
   @Column({ type: 'uuid' })
@@ -20,6 +21,7 @@ export class AttemptAnswer extends BaseEntity {
   @ManyToOne(() => Question, (question) => question.attemptAnswers, {
     onDelete: 'RESTRICT',
   })
+  @JoinColumn({ name: 'questionId' })
   question!: Question;
 
   @Column({ type: 'integer' })
